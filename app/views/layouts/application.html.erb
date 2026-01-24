@@ -143,13 +143,19 @@
 
     <!-- Flash Messages -->
     <% if notice %>
-      <div class="container">
-        <div class="alert alert-success"><%= notice %></div>
+      <div class="container flash-message">
+        <div class="alert alert-success" style="display: flex; justify-content: space-between; align-items: center;">
+          <span><%= notice %></span>
+          <button onclick="this.closest('.flash-message').remove()" style="background: none; border: none; font-size: 1.2rem; line-height: 1; cursor: pointer; color: inherit; padding: 0 0 0 10px; opacity: 0.7;">&times;</button>
+        </div>
       </div>
     <% end %>
     <% if alert %>
-      <div class="container">
-        <div class="alert alert-error"><%= alert %></div>
+      <div class="container flash-message">
+        <div class="alert alert-error" style="display: flex; justify-content: space-between; align-items: center;">
+          <span><%= alert %></span>
+          <button onclick="this.closest('.flash-message').remove()" style="background: none; border: none; font-size: 1.2rem; line-height: 1; cursor: pointer; color: inherit; padding: 0 0 0 10px; opacity: 0.7;">&times;</button>
+        </div>
       </div>
     <% end %>
 
@@ -163,7 +169,7 @@
       <p>&copy; <%= Time.current.year %> KING MAKER by <strong>AkibWorks</strong></p>
     </footer>
     
-    <!-- Mobile Menu Toggle Script -->
+    <!-- Mobile Menu Toggle & Flash Message Script -->
     <script>
       function toggleMenu() {
         const navMenu = document.getElementById('navMenu');
@@ -179,6 +185,20 @@
           if (!navMenu.contains(event.target) && !hamburger.contains(event.target)) {
             navMenu.classList.remove('active');
           }
+        }
+      });
+
+      // Auto-dismiss flash messages
+      document.addEventListener("turbo:load", function() {
+        const flashMessages = document.querySelectorAll('.flash-message');
+        if (flashMessages.length > 0) {
+          setTimeout(function() {
+            flashMessages.forEach(msg => {
+              msg.style.transition = "opacity 0.5s ease";
+              msg.style.opacity = "0";
+              setTimeout(() => msg.remove(), 500);
+            });
+          }, 4000);
         }
       });
     </script>

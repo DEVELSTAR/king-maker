@@ -9,10 +9,26 @@
       <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-input" %>
     </div>
 
-    <div class="form-group">
+    <div class="form-group" style="position: relative;">
       <%= f.label :password, class: "form-label" %>
-      <%= f.password_field :password, autocomplete: "current-password", class: "form-input" %>
+      <%= f.password_field :password, autocomplete: "current-password", class: "form-input", id: "user_password" %>
+      <button type="button" onclick="togglePassword('user_password', this)" style="position: absolute; right: 10px; top: 38px; background: none; border: none; cursor: pointer; color: #888;">
+        👁
+      </button>
     </div>
+
+    <script>
+      function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        if (input.type === "password") {
+          input.type = "text";
+          btn.textContent = "🙈";
+        } else {
+          input.type = "password";
+          btn.textContent = "👁";
+        }
+      }
+    </script>
 
     <% if devise_mapping.rememberable? %>
       <div class="form-group">

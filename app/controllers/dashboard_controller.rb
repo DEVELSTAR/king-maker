@@ -2,23 +2,17 @@ class DashboardController < ApplicationController
   before_action :authenticate_user!
 
   def index
-    @goal = current_user.active_goal
-    
-    if @goal
-      @today = Date.current
-      @tasks = @goal.tasks.where(is_everyday: true).or(@goal.tasks.where("? = ANY(specific_days)", @today.wday))
-      @not_to_dos = @goal.not_to_dos.where(is_everyday: true)
-      @daily_statuses = @goal.daily_statuses.for_date(@today)
-      @notes = @goal.notes.for_date(@today)
-      @streak = @goal.streaks.find_or_create_by(user: current_user)
-    else
+    @active_goals = current_user.active_goals.includes(tasks: :sub_tasks, daily_statuses: [], notes: [], streaks: [])
+    @today = Date.current
+
+    if @active_goals.empty?
       redirect_to new_goal_path, alert: "Please create a goal first to get started!"
     end
   end
 
   def progress
     @goal = current_user.active_goal
-    
+
     if @goal
       @streak = @goal.streaks.find_or_create_by(user: current_user)
       @daily_statuses = @goal.daily_statuses.order(date: :desc).limit(30)
@@ -32,10 +26,10 @@ class DashboardController < ApplicationController
 
   def calculate_completion_stats
     total_days = (@goal.start_date..Date.current).count
-    completed_days = @goal.daily_statuses.where(status: 'completed').count
-    partial_days = @goal.daily_statuses.where(status: 'partial').count
-    missed_days = @goal.daily_statuses.where(status: 'missed').count
-    
+    completed_days = @goal.daily_statuses.where(status: "completed").count
+    partial_days = @goal.daily_statuses.where(status: "partial").count
+    missed_days = @goal.daily_statuses.where(status: "missed").count
+
     {
       total: total_days,
       completed: completed_days,
@@ -45,4 +39,3 @@ class DashboardController < ApplicationController
     }
   end
 end
-

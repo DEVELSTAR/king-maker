@@ -14,8 +14,8 @@ class User < ApplicationRecord
   # Validations
   validates :name, presence: true
 
-  # Helper method to get active goal
-  def active_goal
-    goals.find_by(is_active: true)
+  # Helper method to get active goals
+  def active_goals
+    goals.where(is_active: true)
   end
 end
