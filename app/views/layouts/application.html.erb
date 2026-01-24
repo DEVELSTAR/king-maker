@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "King Maker" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="King Maker">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+    
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    
+    <style>
+      /* Mobile Navigation Styles */
+      .hamburger {
+        display: none;
+        flex-direction: column;
+        cursor: pointer;
+        padding: 5px;
+        background: none;
+        border: none;
+      }
+      
+      .hamburger span {
+        width: 20px;
+        height: 2px;
+        background: #FFD700;
+        margin: 2px 0;
+        transition: 0.3s;
+      }
+      
+      .nav-menu {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+      
+      .nav-menu.active {
+        display: flex;
+      }
+      
+      /* Mobile styles */
+      @media (max-width: 768px) {
+        .hamburger {
+          display: flex;
+        }
+        
+        .nav-menu {
+          display: none;
+          position: absolute;
+          top: 100%;
+          right: 0;
+          width: 200px; /* Limit width */
+          background: #000;
+          flex-direction: column;
+          padding: 0.5rem;
+          border: 2px solid #FFD700;
+          border-top: none;
+          z-index: 1000;
+          border-radius: 0 0 8px 8px;
+        }
+        
+        .nav-menu.active {
+          display: flex;
+        }
+        
+        .nav-menu .nav-link {
+          padding: 0.5rem 1rem;
+          border-bottom: 1px solid #333;
+          width: 100%;
+          text-align: right; /* text-right looks cleaner for dropdown */
+          font-size: 0.9rem;
+        }
+        
+        .nav-menu .nav-link:last-child {
+          border-bottom: none;
+        }
+        
+        .header nav {
+          position: relative;
+        }
+      }
+      
+      /* Desktop styles */
+      @media (min-width: 769px) {
+        .hamburger {
+          display: none !important;
+        }
+        
+        .nav-menu {
+          display: flex !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <nav style="display: flex; justify-content: space-between; align-items: center;">
+        <!-- Brand - redirects to dashboard for logged in users -->
+        <% if user_signed_in? %>
+          <%= link_to "👑 KING MAKER", authenticated_root_path, class: "nav-link", style: "font-weight: bold; font-size: 1.25rem; margin-right: auto;" %>
+        <% else %>
+          <%= link_to "👑 KING MAKER", root_path, class: "nav-link", style: "font-weight: bold; font-size: 1.25rem; margin-right: auto;" %>
+        <% end %>
+        
+        <% if user_signed_in? %>
+          <!-- Hamburger Button (Mobile Only) -->
+          <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          
+          <!-- Navigation Menu -->
+          <div class="nav-menu" id="navMenu">
+            <%= link_to "Goals", goals_path, class: "nav-link" %>
+            <%= link_to "Profile", edit_user_registration_path, class: "nav-link" %>
+            <%= link_to "Sign Out", destroy_user_session_path, data: { turbo_method: :delete }, class: "nav-link" %>
+          </div>
+        <% else %>
+          <div class="nav-menu">
+            <%= link_to "Sign In", new_user_session_path, class: "nav-link" %>
+            <%= link_to "Sign Up", new_user_registration_path, class: "nav-link" %>
+          </div>
+        <% end %>
+      </nav>
+    </header>
+
+    <!-- Flash Messages -->
+    <% if notice %>
+      <div class="container">
+        <div class="alert alert-success"><%= notice %></div>
+      </div>
+    <% end %>
+    <% if alert %>
+      <div class="container">
+        <div class="alert alert-error"><%= alert %></div>
+      </div>
+    <% end %>
+
+    <!-- Main Content -->
+    <main class="container">
+      <%= yield %>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <p>&copy; <%= Time.current.year %> KING MAKER by <strong>AkibWorks</strong></p>
+    </footer>
+    
+    <!-- Mobile Menu Toggle Script -->
+    <script>
+      function toggleMenu() {
+        const navMenu = document.getElementById('navMenu');
+        navMenu.classList.toggle('active');
+      }
+      
+      // Close menu when clicking outside
+      document.addEventListener('click', function(event) {
+        const navMenu = document.getElementById('navMenu');
+        const hamburger = document.querySelector('.hamburger');
+        
+        if (navMenu && hamburger) {
+          if (!navMenu.contains(event.target) && !hamburger.contains(event.target)) {
+            navMenu.classList.remove('active');
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

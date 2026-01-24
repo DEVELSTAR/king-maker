@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+@theme {
+  /* Custom Colors - KING MAKER Theme */
+  --color-king-yellow: #ffd700;
+  --color-king-yellow-light: #ffe44d;
+  --color-king-yellow-dark: #daa520;
+  --color-king-black: #0a0a0a;
+  --color-king-black-light: #1a1a1a;
+  --color-king-white: #ffffff;
+  --color-king-gray: #f5f5f5;
+  --color-king-gray-dark: #333333;
+
+  /* Custom Fonts */
+  --font-display:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Shadows */
+  --shadow-king:
+    0 4px 6px -1px rgba(255, 215, 0, 0.1),
+    0 2px 4px -1px rgba(255, 215, 0, 0.06);
+  --shadow-king-lg:
+    0 10px 15px -3px rgba(255, 215, 0, 0.1),
+    0 4px 6px -2px rgba(255, 215, 0, 0.05);
+}
+
+/* Base Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-display);
+  background-color: var(--color-king-black);
+  color: var(--color-king-white);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom Utilities */
+.bg-king-gradient {
+  background: linear-gradient(
+    135deg,
+    var(--color-king-yellow) 0%,
+    var(--color-king-yellow-dark) 100%
+  );
+}
+
+.bg-king-gradient-dark {
+  background: linear-gradient(
+    135deg,
+    var(--color-king-black) 0%,
+    var(--color-king-black-light) 100%
+  );
+}
+
+.text-gradient {
+  background: linear-gradient(
+    135deg,
+    var(--color-king-yellow) 0%,
+    var(--color-king-yellow-light) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.btn-primary {
+  @apply px-6 py-3 rounded-lg font-semibold transition-all duration-300;
+  background-color: var(--color-king-yellow);
+  color: var(--color-king-black);
+  box-shadow: var(--shadow-king);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-king-lg);
+  background-color: var(--color-king-yellow-light);
+}
+
+.btn-secondary {
+  @apply px-6 py-3 rounded-lg font-semibold transition-all duration-300;
+  background-color: var(--color-king-black-light);
+  color: var(--color-king-white);
+  border: 2px solid var(--color-king-yellow);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-king-yellow);
+  color: var(--color-king-black);
+}
+
+.card {
+  @apply rounded-xl p-6;
+  background-color: var(--color-king-black-light);
+  border: 1px solid rgba(255, 215, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  border-color: var(--color-king-yellow);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-king-lg);
+}
+
+.input-field {
+  @apply w-full px-4 py-3 rounded-lg transition-all duration-300;
+  background-color: var(--color-king-black-light);
+  border: 2px solid rgba(255, 215, 0, 0.2);
+  color: var(--color-king-white);
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--color-king-yellow);
+  box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+}
+
+.input-field::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Status Colors */
+.status-completed {
+  background-color: #10b981;
+}
+
+.status-partial {
+  background-color: var(--color-king-yellow);
+}
+
+.status-missed {
+  background-color: #ef4444;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-king-black);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-king-yellow);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-king-yellow-light);
+}

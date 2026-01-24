@@ -1,0 +1,20 @@
+class User < ApplicationRecord
+  # Include default devise modules. Others available are:
+  # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
+  devise :database_authenticatable, :registerable,
+         :recoverable, :rememberable, :validatable
+
+  # Associations
+  has_many :goals, dependent: :destroy
+  has_many :notes, dependent: :destroy
+  has_many :badges, dependent: :destroy
+  has_many :streaks, dependent: :destroy
+
+  # Validations
+  validates :name, presence: true
+
+  # Helper method to get active goal
+  def active_goal
+    goals.find_by(is_active: true)
+  end
+end

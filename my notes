@@ -1,0 +1,235 @@
+# 📱 App Concept: Goal & Daily Progress Tracker
+
+app name is KING MAKER
+A simple, minimalist app for anyone who wants to:
+
+- Set meaningful goals
+- Break them into daily tasks
+- Track progress visually
+- Stay motivated
+
+Target users: **Students, professionals, and anyone working toward personal goals**
+
+Design: **Minimalist (Yellow, Black, White)**
+Mobile-first, distraction-free.
+
+---
+
+# 🎯 Core Features
+
+## 1. Multiple Goals
+
+Users can create multiple goals.
+Each goal includes:
+
+- Title (e.g., Exam Prep, Fitness, Reading, Skill Learning)
+- Motivation line (why this goal matters)
+- Start date – End date
+- Icon or color
+
+---
+
+## 2. Task Management (To-Do)
+
+For each goal, users can create task lists.
+Each task can:
+
+- Have sub-tasks
+- Be set for:
+  - Specific days, or
+  - Every day
+    Example:
+
+- Task: Workout
+- Sub-task: 30 minutes daily
+
+---
+
+## 3. Not-To-Do List
+
+Users can create a Not-To-Do list for each goal:
+
+- Habits to avoid (No junk food, no social media, no skipping study)
+- Can be assigned to specific days or every day
+
+---
+
+## 4. Daily Page (Home Page)
+
+The most important page.
+Shows:
+
+- Active goal
+- Today’s To-Do tasks
+- Today’s Not-To-Do list
+- Buttons to mark status:
+  - ✅ Done
+  - ❌ Missed
+
+- Add daily note
+
+---
+
+## 5. Daily Notes
+
+Users can write short reflections:
+
+- “Completed workout”
+- “Need more focus tomorrow”
+
+---
+
+## 6. Progress Tracking
+
+- Calendar-style colored graph
+- Green = completed
+- Yellow = partial
+- Red = missed
+- Streak counter
+- Badges / stars for motivation
+
+---
+
+## 7. Notifications (Optional)
+
+- Daily reminders
+- Motivational messages
+
+---
+
+# 📄 Pages Description
+
+## 1. Login / Signup Page
+
+- Name
+- Email / Phone
+- Password or PIN
+
+---
+
+## 2. Goals Page
+
+- List of all goals
+- Create new goal
+- Select active goal
+
+---
+
+## 3. Create / Edit Goal Page
+
+Fields:
+
+- Goal title
+- Motivation
+- Start date – End date
+- Icon
+
+---
+
+## 4. Task Builder Page
+
+For selected goal:
+
+- Add To-Do tasks
+- Add sub-tasks
+- Choose:
+  - Everyday OR specific days
+
+---
+
+## 5. Not-To-Do Page
+
+- Add habits to avoid
+- Set everyday or specific days
+
+---
+
+## 6. Today (Home) Page
+
+Shows:
+
+- Active goal
+- Today’s tasks
+- Today’s not-to-do list
+- Mark status
+- Add note
+
+---
+
+## 7. Progress Page
+
+- Calendar graph
+- Streak
+- Completion stats
+- Badges
+
+---
+
+## 8. Notes Page
+
+- List of daily notes by date
+
+---
+
+## 9. Profile / Settings Page
+
+- User info
+- Switch active goal
+- Theme
+- Logout
+
+---
+
+# 🛠️ Technology Stack
+
+## Backend
+
+- **Ruby on Rails** (API + backend)
+- **PostgreSQL** (database)
+- **Redis + Sidekiq** (background jobs & reminders)
+- **JWT or Devise** (authentication)
+
+---
+
+## Frontend Options
+
+### Web App (Mobile-first)
+
+- Rails + Hotwire (Turbo + Stimulus)
+- Tailwind CSS
+
+## Deployment
+
+- Render
+- PostgreSQL managed DB
+
+---
+
+# 🧩 Database Models (Basic)
+
+- User
+- Goal
+- Task
+- SubTask
+- NotToDo
+- DailyStatus
+- Note
+- Badge / Streak
+
+Relationships:
+
+- User has many Goals
+- Goal has many Tasks
+- Goal has many NotToDo items
+- Goal has many DailyStatuses
+- User has many Notes
+
+---
+
+# 🧠 Core Philosophy
+
+When the user opens the app, they should instantly see:
+
+> **What is my goal and what do I need to do today?**
+
+Everything else is secondary.

@@ -1,0 +1,54 @@
+<h1>Edit Goal</h1>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+  <%= form_with(model: @goal, local: true) do |f| %>
+    <div class="form-group">
+      <%= f.label :title, "Goal Title", class: "form-label" %>
+      <%= f.text_field :title, class: "form-input" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :motivation, "Why does this goal matter?", class: "form-label" %>
+      <%= f.text_area :motivation, class: "form-input" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :start_date, class: "form-label" %>
+      <%= f.date_field :start_date, class: "form-input" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :end_date, class: "form-label" %>
+      <%= f.date_field :end_date, class: "form-input" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :icon, "Icon (Emoji)", class: "form-label" %>
+      <p><em>Choose one: 🎯 💪 📚 🏃 ✨ 🚀 🎓 💼</em></p>
+      <%= f.text_field :icon, class: "form-input" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :color, "Color", class: "form-label" %><br>
+      <%= f.radio_button :color, '#FFD700' %> Gold
+      <%= f.radio_button :color, '#10B981' %> Green
+      <%= f.radio_button :color, '#3B82F6' %> Blue
+      <%= f.radio_button :color, '#8B5CF6' %> Purple
+    </div>
+
+    <div class="form-group">
+      <%= f.check_box :is_active %>
+      <%= f.label :is_active, "Set as Active Goal" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.submit "Update Goal", class: "btn-primary" %>
+      <%= link_to "Cancel", @goal, class: "btn-secondary" %>
+    </div>
+  <% end %>
+</div>
+
+<section class="text-center mt-2">
+  <h3>Danger Zone</h3>
+  <%= button_to "Delete Goal", goal_path(@goal), method: :delete, data: { confirm: "Are you sure? This cannot be undone." }, class: "btn-danger" %>
+</section>

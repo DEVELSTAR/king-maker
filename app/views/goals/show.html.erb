@@ -1,0 +1,80 @@
+<h1><%= @goal.icon %> <%= @goal.title %></h1>
+
+<section>
+  <div class="card">
+    <% if @goal.is_active %>
+      <span class="badge">ACTIVE GOAL</span>
+    <% end %>
+    
+    <h3>Motivation</h3>
+    <p><%= @goal.motivation %></p>
+    
+    <h3>Timeline</h3>
+    <p><strong>Start:</strong> <%= @goal.start_date.strftime("%B %d, %Y") %></p>
+    <p><strong>End:</strong> <%= @goal.end_date.strftime("%B %d, %Y") %></p>
+    
+    <% 
+      days_total = (@goal.start_date..@goal.end_date).count
+      days_passed = [(Date.current - @goal.start_date).to_i + 1, days_total].min
+      days_remaining = [days_total - days_passed, 0].max
+      progress = days_total > 0 ? (days_passed.to_f / days_total * 100).round : 0
+    %>
+    
+    <h3>Progress</h3>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: <%= progress %>%;"></div>
+    </div>
+    <p><strong><%= progress %>%</strong> complete • Day <%= days_passed %> of <%= days_total %> • <%= days_remaining %> days remaining</p>
+    
+    <div class="mt-2">
+      <%= link_to "Edit Goal", edit_goal_path(@goal), class: "btn-secondary" %>
+      <% unless @goal.is_active %>
+        <%= link_to "Activate", activate_goal_path(@goal), data: { turbo_method: :patch }, class: "btn-primary" %>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<!-- Tasks Section -->
+<section>
+  <h2>Tasks</h2>
+  
+  <div class="mb-2">
+    <%= link_to "+ Add Task", new_goal_task_path(@goal), class: "btn-primary" %>
+  </div>
+  
+  <% if @tasks.any? %>
+    <% @tasks.each do |task| %>
+      <div class="card">
+        <strong><%= task.title %></strong>
+        <% if task.description.present? %>
+          <p><%= task.description %></p>
+        <% end %>
+        <span class="badge badge-outline"><%= task.is_everyday ? "Every Day" : "Specific Days" %></span>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="card text-center">
+      <p>No tasks yet. Add your first task to start tracking!</p>
+    </div>
+  <% end %>
+</section>
+
+<!-- Not-To-Do Section -->
+<section>
+  <h2>🚫 Not-To-Do List</h2>
+  
+  <% if @not_to_dos.any? %>
+    <ul>
+      <% @not_to_dos.each do |item| %>
+        <li><%= item.title %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="card text-center">
+      <p>No not-to-do items yet.</p>
+    </div>
+  <% end %>
+</section>
+
+<p><%= link_to "← Back to Goals", goals_path %></p>
