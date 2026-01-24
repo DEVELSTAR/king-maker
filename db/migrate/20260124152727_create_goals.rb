@@ -1,7 +1,7 @@
 class CreateGoals < ActiveRecord::Migration[8.1]
   def change
     create_table :goals do |t|
-      t.references :user, null: false, foreign_key: true
+      t.references :user, null: false, foreign_key: { to_table: :app_users }
       t.string :title
       t.text :motivation
       t.date :start_date
