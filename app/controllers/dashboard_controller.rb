@@ -2,7 +2,7 @@ class DashboardController < ApplicationController
   before_action :authenticate_user!
 
   def index
-    @active_goals = current_user.active_goals.includes(tasks: :sub_tasks, daily_statuses: [], notes: [], streaks: [])
+    @active_goals = current_user.active_goals.includes(:streaks)
     @today = Date.current
 
     if @active_goals.empty?

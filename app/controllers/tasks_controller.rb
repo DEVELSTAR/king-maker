@@ -4,14 +4,12 @@ class TasksController < ApplicationController
   before_action :set_task, only: [ :show, :update, :destroy ]
 
   def show
-    @sub_tasks = @task.sub_tasks
-    @new_sub_task = SubTask.new
+    @sub_tasks = @task.sub_tasks.order(:created_at)
   end
 
   def create
     @task = @goal.tasks.build(task_params)
 
-    # Handle specific days logic if needed, but array column handles array input
     if @task.save
       redirect_to @goal, notice: "Task created successfully!"
     else

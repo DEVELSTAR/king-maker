@@ -86,7 +86,7 @@
 
     <!-- Template for new sub-task fields -->
     <template id="sub-task-template">
-      <%= f.fields_for :sub_tasks, SubTask.new, child_index: 'NEW_RECORD' do |sub_task_form| %>
+      <%= f.fields_for :sub_tasks, Task.new, child_index: 'NEW_RECORD' do |sub_task_form| %>
         <%= render 'sub_task_fields', f: sub_task_form %>
       <% end %>
     </template>

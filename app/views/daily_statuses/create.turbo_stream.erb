@@ -1,0 +1,70 @@
+<% 
+  status = @goal.daily_statuses.find { |s| s.task_id == @task.id && s.date == @date }
+  is_completed = status&.status == 'completed'
+%>
+
+<% if @task.parent_id.present? %>
+  <%= turbo_stream.replace "subtask_#{@task.id}" do %>
+    <div id="subtask_<%= @task.id %>" style="font-size: 0.9rem; margin-top: 0.25rem; display: flex; align-items: center; justify-content: space-between;">
+       <span style="<%= is_completed ? 'text-decoration: line-through; color: #888;' : '' %>">• <%= @task.title %></span>
+       
+       <div style="display: flex; gap: 5px;">
+         <% if is_completed %>
+           <span class="text-success">✓</span>
+         <% else %>
+           <%= button_to "✓", daily_statuses_path(daily_status: { task_id: @task.id, goal_id: @goal.id, status: 'completed', date: @date }), method: :post, class: "btn-sm", style: "background: none; border: 1px solid #ddd; cursor: pointer; padding: 0 5px;" %>
+         <% end %>
+       </div>
+    </div>
+  <% end %>
+
+<% else %>
+  <%= turbo_stream.replace "task_#{@task.id}" do %>
+    <div id="task_<%= @task.id %>" class="card mb-3 task-card" style="<%= is_completed ? 'opacity: 0.7;' : '' %>">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="flex-grow: 1;">
+          <strong><%= link_to @task.title, goal_task_path(@goal, @task), style: "text-decoration: none; color: inherit; #{is_completed ? 'text-decoration: line-through;' : ''}" %></strong>
+          
+          <!-- Sub-tasks -->
+          <% 
+            todays_sub_tasks = @task.sub_tasks.select do |st|
+              st.is_everyday || 
+              (st.specific_days || []).include?(@date.wday) ||
+              (st.specific_dates || []).include?(@date)
+            end
+          %>
+          <% if todays_sub_tasks.any? %>
+            <div class="sub-tasks mt-2 pl-3" style="border-left: 2px solid #ddd; margin-left: 0.5rem;">
+              <% todays_sub_tasks.each do |sub_task| %>
+                <% 
+                   sub_status = @goal.daily_statuses.find { |s| s.task_id == sub_task.id && s.date == @date }
+                   is_sub_completed = sub_status&.status == 'completed'
+                %>
+                <div id="subtask_<%= sub_task.id %>" style="font-size: 0.9rem; margin-top: 0.25rem; display: flex; align-items: center; justify-content: space-between;">
+                    <span style="<%= is_sub_completed ? 'text-decoration: line-through; color: #888;' : '' %>">• <%= sub_task.title %></span>
+                    
+                    <div style="display: flex; gap: 5px;">
+                      <% if is_sub_completed %>
+                        <span class="text-success">✓</span>
+                      <% else %>
+                        <%= button_to "✓", daily_statuses_path(daily_status: { task_id: sub_task.id, goal_id: @goal.id, status: 'completed', date: @date }), method: :post, class: "btn-sm", style: "background: none; border: 1px solid #ddd; cursor: pointer; padding: 0 5px;" %>
+                      <% end %>
+                    </div>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+        
+        <div style="margin-left: 1rem;">
+          <% if is_completed %>
+             <span class="badge">Done</span>
+          <% else %>
+             <%= button_to "Mark Complete", daily_statuses_path(daily_status: { task_id: @task.id, goal_id: @goal.id, status: 'completed', date: @date }), method: :post, class: "btn-primary btn-sm" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+<% end %>
+<%= turbo_stream.replace "flash-messages", partial: "shared/flash" %>

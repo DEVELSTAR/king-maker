@@ -14,9 +14,15 @@ class NotesController < ApplicationController
     @note.content = params[:note][:content]
 
     if @note.save
-      redirect_back(fallback_location: authenticated_root_path, notice: "Reflection saved.")
+      respond_to do |format|
+        format.html { redirect_back(fallback_location: authenticated_root_path, notice: "Reflection saved.") }
+        format.turbo_stream
+      end
     else
-      redirect_back(fallback_location: authenticated_root_path, alert: "Could not save.")
+      respond_to do |format|
+        format.html { redirect_back(fallback_location: authenticated_root_path, alert: "Could not save.") }
+        format.turbo_stream { render turbo_stream: turbo_stream.replace("flash-messages", partial: "shared/flash") }
+      end
     end
   end
 

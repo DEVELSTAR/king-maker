@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_24_152900) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_25_175826) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -104,30 +104,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_24_152900) do
     t.index ["user_id"], name: "index_streaks_on_user_id"
   end
 
-  create_table "sub_tasks", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.boolean "is_completed"
-    t.boolean "is_everyday", default: true
-    t.date "specific_dates", default: [], array: true
-    t.integer "specific_days", default: [], array: true
-    t.bigint "task_id", null: false
-    t.string "title"
-    t.datetime "updated_at", null: false
-    t.index ["specific_days"], name: "index_sub_tasks_on_specific_days", using: :gin
-    t.index ["task_id"], name: "index_sub_tasks_on_task_id"
-  end
-
   create_table "tasks", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "description"
     t.string "frequency"
     t.bigint "goal_id", null: false
     t.boolean "is_everyday"
+    t.bigint "parent_id"
     t.date "specific_dates", default: [], array: true
     t.integer "specific_days", default: [], array: true
     t.string "title"
     t.datetime "updated_at", null: false
     t.index ["goal_id"], name: "index_tasks_on_goal_id"
+    t.index ["parent_id"], name: "index_tasks_on_parent_id"
     t.index ["specific_days"], name: "index_tasks_on_specific_days", using: :gin
   end
 
@@ -141,6 +130,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_24_152900) do
   add_foreign_key "notes", "goals"
   add_foreign_key "streaks", "app_users", column: "user_id"
   add_foreign_key "streaks", "goals"
-  add_foreign_key "sub_tasks", "tasks"
   add_foreign_key "tasks", "goals"
 end

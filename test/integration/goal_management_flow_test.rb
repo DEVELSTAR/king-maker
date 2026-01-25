@@ -142,48 +142,45 @@ class GoalManagementFlowTest < ActionDispatch::IntegrationTest
     assert_select "div.alert", text: /Please select/
   end
 
-  test "can complete a subtask" do
+  test "can complete a nested task" do
     goal = goals(:one)
-    task = tasks(:one)
-    sub_task = sub_tasks(:one) # "Pack Gear", everyday
+    parent_task = tasks(:one)
+    # Create child task manually since fixture is gone
+    child_task = Task.create!(title: "Child Task", goal: goal, parent: parent_task, is_everyday: true)
 
-    # Verify incomplete initially
-    assert_not sub_task.is_completed
-
-    patch goal_task_sub_task_path(goal, task, sub_task), params: {
-      sub_task: { is_completed: "true" }
-    }
-
-    assert_redirected_to root_path
-    sub_task.reload
-    assert sub_task.is_completed
-  end
-
-  test "can create and delete subtask" do
-    goal = goals(:one)
-    task = tasks(:one)
-
-    # Create SubTask
-    assert_difference("SubTask.count") do
-      post goal_task_sub_tasks_path(goal, task), params: {
-        sub_task: {
-          title: "New SubTask",
-          is_everyday: "1"
+    assert_difference("DailyStatus.count") do
+      post daily_statuses_path, params: {
+        daily_status: {
+          task_id: child_task.id,
+          goal_id: goal.id,
+          status: "completed",
+          date: Date.current
         }
       }
     end
 
-    assert_redirected_to root_path # Dashboard inline creation redirects back
+    assert_redirected_to authenticated_root_path
+    assert_equal "completed", DailyStatus.last.status
+  end
 
-    # Verify created
-    sub_task = SubTask.last
-    assert_equal "New SubTask", sub_task.title
+  test "can create nested subtasks via parent update" do
+    goal = goals(:one)
+    task = tasks(:one)
 
-    # Delete SubTask
-    assert_difference("SubTask.count", -1) do
-      delete goal_task_sub_task_path(goal, task, sub_task)
+    assert_difference("Task.count", 1) do
+      patch goal_task_path(goal, task), params: {
+        task: {
+          title: task.title,
+          sub_tasks_attributes: {
+            "0" => { title: "New Nested Task", is_everyday: "1" }
+          }
+        }
+      }
     end
 
-    assert_redirected_to root_path
+    assert_redirected_to goal_path(goal)
+    child = Task.last
+    assert_equal "New Nested Task", child.title
+    assert_equal task.id, child.parent_id
   end
 end

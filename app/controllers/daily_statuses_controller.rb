@@ -14,9 +14,15 @@ class DailyStatusesController < ApplicationController
     @daily_status.status = params[:daily_status][:status]
 
     if @daily_status.save
-      redirect_back(fallback_location: authenticated_root_path, notice: "Task updated!")
+      respond_to do |format|
+        format.html { redirect_back(fallback_location: authenticated_root_path, notice: "Task updated!") }
+        format.turbo_stream
+      end
     else
-      redirect_back(fallback_location: authenticated_root_path, alert: "Could not update task.")
+      respond_to do |format|
+        format.html { redirect_back(fallback_location: authenticated_root_path, alert: "Could not update task.") }
+        format.turbo_stream { render turbo_stream: turbo_stream.replace("flash-messages", partial: "shared/flash") }
+      end
     end
   end
 

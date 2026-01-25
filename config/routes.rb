@@ -1,7 +1,4 @@
 Rails.application.routes.draw do
-  get "sub_tasks/create"
-  get "sub_tasks/update"
-  get "sub_tasks/destroy"
   get "pages/home"
   devise_for :users, controllers: {
     registrations: "users/registrations"
@@ -15,9 +12,7 @@ Rails.application.routes.draw do
       member do
         patch :activate
       end
-      resources :tasks do
-        resources :sub_tasks, only: [ :create, :update, :destroy ]
-      end
+      resources :tasks
       resources :not_to_dos, only: [ :index, :new, :create, :update, :destroy ]
     end
 
