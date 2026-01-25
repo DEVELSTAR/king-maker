@@ -1,0 +1,26 @@
+<h1>User Details</h1>
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: start;">
+    <div>
+      <h2 style="margin-top: 0;"><%= @user.name %></h2>
+      <p style="color: #666;"><%= @user.email %></p>
+      
+      <div class="mt-2">
+        <% if @user.admin? %>
+          <span class="badge" style="background: #000; color: #fff;">Admin Role</span>
+        <% else %>
+          <span class="badge" style="background: #eee; color: #333;">Standard User</span>
+        <% end %>
+      </div>
+    
+      <p class="mt-4"><small>Joined: <%= @user.created_at.strftime("%B %d, %Y") %></small></p>
+    </div>
+  </div>
+
+  <hr class="my-3">
+
+  <div style="text-align: right;">
+    <%= link_to "Edit User", edit_admin_user_path(@user), class: "btn-primary" %>
+    <%= link_to "Back to List", admin_users_path, class: "btn-secondary" %>
+  </div>
+</div>
