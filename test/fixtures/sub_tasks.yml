@@ -2,10 +2,14 @@
 
 one:
   task: one
-  title: MyString
+  title: "Pack Gear"
   is_completed: false
+  is_everyday: true
+  specific_dates: []
 
 two:
-  task: two
-  title: MyString
+  task: one
+  title: "Get Water"
   is_completed: false
+  is_everyday: false
+  specific_dates: [<%= Date.current %>]

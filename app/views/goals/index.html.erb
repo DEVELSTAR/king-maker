@@ -9,7 +9,7 @@
     <% @goals.each do |goal| %>
       <div class="card hover-lift">
         <div class="card-header">
-          <%= goal.icon %> <%= goal.title %>
+          <%= goal.title %>
           <% if goal.is_active %>
             <span class="badge" style="float: right;">ACTIVE</span>
           <% end %>

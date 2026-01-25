@@ -1,52 +1,130 @@
 <h1>Edit Profile</h1>
 
-<div class="card" style="max-width: 600px; margin: 0 auto;">
-  <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
-    <%= render "devise/shared/error_messages", resource: resource %>
+  <!-- Profile Information Section -->
+  <div class="card mb-4">
+    <div class="card-header">Profile Information</div>
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, style: "margin: 0;" }) do |f| %>
+      <%= render "devise/shared/error_messages", resource: resource %>
 
-    <div class="form-group">
-      <%= f.label :email, class: "form-label" %>
-      <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-input" %>
-    </div>
+      <div class="form-group">
+        <%= f.label :email, class: "form-label" %>
+        <%= f.email_field :email, autocomplete: "email", class: "form-input" %>
+      </div>
 
-    <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-      <div class="alert alert-success">
-        Currently waiting confirmation for: <%= resource.unconfirmed_email %>
+      <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+        <div class="alert alert-success">
+          Currently waiting confirmation for: <%= resource.unconfirmed_email %>
+        </div>
+      <% end %>
+
+      <div class="form-group">
+        <%= f.label :name, class: "form-label" %>
+        <%= f.text_field :name, autocomplete: "name", class: "form-input" %>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end;">
+        <%= f.submit "Update Profile", class: "btn-primary" %>
       </div>
     <% end %>
+  </div>
 
-    <div class="form-group">
-      <%= f.label :name, class: "form-label" %>
-      <%= f.text_field :name, autocomplete: "name", class: "form-input" %>
-    </div>
+  <!-- Appearance Section -->
+  <div class="card mb-4">
+    <div class="card-header">Appearance / Theme Colors</div>
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, style: "margin: 0;" }) do |f| %>
+      <%= f.hidden_field :theme, value: 'custom' %>
+      
+      <div class="form-group mt-2">
+        <%= f.label :custom_yellow, "Primary Color (Yellow)", class: "form-label" %>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <%= f.color_field :custom_yellow, value: resource.custom_yellow || '#FFD700', style: "height: 40px; width: 60px; padding: 0; border: none; cursor: pointer;" %>
+          <small class="text-muted">Main accent: Headers, Buttons, Borders.</small>
+        </div>
+      </div>
 
-    <div class="form-group">
-      <%= f.label :password, class: "form-label" %>
-      <div class="mb-1"><small>Leave blank if you don't want to change it</small></div>
-      <%= f.password_field :password, autocomplete: "new-password", class: "form-input" %>
-      <% if @minimum_password_length %>
-        <br>
-        <small><%= @minimum_password_length %> characters minimum</small>
-      <% end %>
-    </div>
+      <div class="form-group">
+        <%= f.label :custom_white, "Background Color (White)", class: "form-label" %>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <%= f.color_field :custom_white, value: resource.custom_white || '#FFFFFF', style: "height: 40px; width: 60px; padding: 0; border: none; cursor: pointer;" %>
+          <small class="text-muted">Main background: Pages, Cards.</small>
+        </div>
+      </div>
 
-    <div class="form-group">
-      <%= f.label :password_confirmation, class: "form-label" %>
-      <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-input" %>
-    </div>
+      <div class="form-group">
+        <%= f.label :custom_black, "Text Color (Black)", class: "form-label" %>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <%= f.color_field :custom_black, value: resource.custom_black || '#000000', style: "height: 40px; width: 60px; padding: 0; border: none; cursor: pointer;" %>
+          <small class="text-muted">Main text: Headings, Body text.</small>
+        </div>
+      </div>
 
-    <div class="form-group">
-      <%= f.label :current_password, class: "form-label" %>
-      <div class="mb-1"><small>We need your current password to confirm your changes</small></div>
-      <%= f.password_field :current_password, autocomplete: "current-password", class: "form-input" %>
-    </div>
+      <div style="display: flex; justify-content: flex-end;">
+        <%= f.submit "Update Colors", class: "btn-primary" %>
+      </div>
+    <% end %>
+  </div>
 
-    <div class="form-group">
-      <%= f.submit "Update", class: "btn-primary" %>
-      <%= link_to "Back", :back, class: "btn-secondary" %>
-    </div>
-  <% end %>
+
+
+  <!-- Security Section -->
+  <div class="card mb-4">
+    <div class="card-header">Security</div>
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, style: "margin: 0;" }) do |f| %>
+      <div class="form-group">
+        <%= f.label :current_password, class: "form-label" %>
+        <div class="mb-1"><small>Required to change password</small></div>
+        <div style="position: relative;">
+          <%= f.password_field :current_password, autocomplete: "current-password", class: "form-input", id: "current_pw", style: "padding-right: 40px;" %>
+          <button type="button" onclick="togglePassword('current_pw', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-color); opacity: 0.6;">
+            👁
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :password, "New Password", class: "form-label" %>
+        <div class="mb-1"><small>Leave blank if you don't want to change it</small></div>
+        <div style="position: relative;">
+          <%= f.password_field :password, autocomplete: "new-password", class: "form-input", id: "new_pw", style: "padding-right: 40px;" %>
+          <button type="button" onclick="togglePassword('new_pw', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-color); opacity: 0.6;">
+            👁
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :password_confirmation, "Confirm New Password", class: "form-label" %>
+        <div style="position: relative;">
+          <%= f.password_field :password_confirmation, autocomplete: "new-password", class: "form-input", id: "confirm_new_pw", style: "padding-right: 40px;" %>
+          <button type="button" onclick="togglePassword('confirm_new_pw', this)" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-color); opacity: 0.6;">
+            👁
+          </button>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end;">
+        <%= f.submit "Update Password", class: "btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div style="text-align: center; margin-top: 2rem;">
+     <%= link_to "← Back to Dashboard", :back, class: "btn-secondary" %>
+  </div>
 </div>
+
+<script>
+  function togglePassword(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (input.type === "password") {
+      input.type = "text";
+      btn.textContent = "🙈";
+    } else {
+      input.type = "password";
+      btn.textContent = "👁";
+    }
+  }
+</script>
 
 <section class="text-center mt-2" style="max-width: 600px; margin: 2rem auto;">
   <h3>Cancel my account</h3>

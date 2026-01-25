@@ -1,0 +1,236 @@
+<h1>Manage Task: <%= @task.title %></h1>
+
+<div class="card mb-4">
+  <%= form_with(model: [@goal, @task], local: true) do |f| %>
+    <div class="form-group">
+      <%= f.label :title, "Task Title", class: "form-label" %>
+      <%= f.text_field :title, class: "form-input" %>
+    </div>
+    
+    <div class="form-group">
+      <%= f.label :description, "Description", class: "form-label" %>
+      <%= f.text_area :description, class: "form-input" %>
+    </div>
+
+    <!-- Task Frequency -->
+    <div class="form-group">
+      <div class="card mb-3">
+        <div class="form-group mb-2">
+          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+            <%= f.radio_button :is_everyday, true, checked: @task.is_everyday, onchange: "window.kingMaker.toggleTaskDateSelection(this.value)" %>
+            <span><strong>Every Day</strong></span>
+          </label>
+        </div>
+        
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+             <%= f.radio_button :is_everyday, false, onchange: "window.kingMaker.toggleTaskDateSelection(this.value)" %>
+             <span><strong>Custom Schedule</strong></span>
+          </label>
+        </div>
+      </div>
+
+      <div id="task-date-selection-container" class="card" style="display: <%= @task.is_everyday ? 'none' : 'block' %>;">
+        <div class="mb-4">
+          <p><strong>Repeat on Days:</strong></p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <% Date::ABBR_DAYNAMES.each_with_index do |day, index| %>
+              <div style="display: flex; align-items: center; gap: 5px;">
+                <%= check_box_tag "task[specific_days][]", index, (@task.specific_days || []).include?(index), id: "task_day_#{index}" %>
+                <label for="task_day_<%= index %>"><%= day %></label>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <hr class="my-3">
+
+        <p><strong>Or Select Specific Dates:</strong></p>
+        <div style="display: flex; gap: 10px; margin-bottom: 1rem;">
+          <input type="date" id="task-date-picker" 
+                 min="<%= @goal.start_date %>" 
+                 max="<%= @goal.end_date %>" 
+                 class="form-input" 
+                 style="flex-grow: 1;">
+          <button type="button" onclick="window.kingMaker.addTaskDate()" class="btn-primary" style="padding: 0.5rem 1rem;">Add</button>
+        </div>
+        <div id="task-selected-dates-list" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+          <% (@task.specific_dates || []).each do |date| %>
+            <div class="badge" style="display: flex; align-items: center; gap: 0.5rem;">
+              <span><%= date %></span>
+              <span onclick="window.kingMaker.removeTaskDate(this, '<%= date %>')" style="cursor: pointer; font-weight: bold;">&times;</span>
+              <input type="hidden" name="task[specific_dates][]" value="<%= date %>" id="task-input-<%= date %>">
+            </div>
+          <% end %>
+        </div>
+        <!-- Container for NEW dates -->
+        <div id="task-hidden-date-inputs"></div>
+      </div>
+    </div>
+    
+    <!-- Nested Sub-Tasks Section -->
+    <div class="form-group mt-4">
+      <h3>Sub-Tasks</h3>
+      <p class="text-muted small">Manage the steps for this task.</p>
+
+      <div id="sub-tasks-container">
+        <%= f.fields_for :sub_tasks do |sub_task_form| %>
+           <%= render 'sub_task_fields', f: sub_task_form %>
+        <% end %>
+      </div>
+
+      <div class="mt-2 text-right">
+        <button type="button" class="btn-secondary" onclick="window.kingMaker.addSubTask()">+ Add Sub-Task</button>
+      </div>
+    </div>
+
+    <!-- Template for new sub-task fields -->
+    <template id="sub-task-template">
+      <%= f.fields_for :sub_tasks, SubTask.new, child_index: 'NEW_RECORD' do |sub_task_form| %>
+        <%= render 'sub_task_fields', f: sub_task_form %>
+      <% end %>
+    </template>
+    
+    <div style="text-align: right; margin-top: 2rem;">
+      <%= f.submit "Update Task Details", class: "btn-primary" %>
+    </div>
+  <% end %>
+</div>
+
+<div class="mt-4 text-center">
+  <%= link_to "← Back to Goal", goal_path(@goal), class: "btn-secondary" %>
+</div>
+
+<script>
+  window.kingMaker = window.kingMaker || {};
+
+  // --- Task Scripts ---
+  window.kingMaker.toggleTaskDateSelection = function(value) {
+    const isEveryday = (value === "true");
+    const container = document.getElementById('task-date-selection-container');
+    if (container) container.style.display = isEveryday ? 'none' : 'block';
+  };
+
+  window.kingMaker.addTaskDate = function() {
+    const picker = document.getElementById('task-date-picker');
+    if (!picker) return;
+    const dateValue = picker.value;
+    if (!dateValue) return;
+
+    if (document.getElementById(`task-input-${dateValue}`)) {
+      alert("Date already added!");
+      return;
+    }
+
+    const list = document.getElementById('task-selected-dates-list');
+    const tag = document.createElement('div');
+    tag.className = 'badge';
+    tag.style.display = 'flex';
+    tag.style.alignItems = 'center';
+    tag.style.gap = '0.5rem';
+    tag.innerHTML = `<span>${dateValue}</span><span onclick="window.kingMaker.removeTaskDate(this, '${dateValue}')" style="cursor: pointer; font-weight: bold;">&times;</span>`;
+    list.appendChild(tag);
+
+    const inputs = document.getElementById('task-hidden-date-inputs');
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'task[specific_dates][]';
+    input.value = dateValue;
+    input.id = `task-input-${dateValue}`;
+    inputs.appendChild(input);
+
+    picker.value = '';
+  };
+
+  window.kingMaker.removeTaskDate = function(element, dateValue) {
+    if (element.parentElement) element.parentElement.remove();
+    const input = document.getElementById(`task-input-${dateValue}`);
+    if (input) input.remove();
+  };
+
+  // --- SubTask Nested Scripts ---
+  window.kingMaker.addSubTask = function() {
+    const container = document.getElementById('sub-tasks-container');
+    const template = document.getElementById('sub-task-template');
+    if (!container || !template) return;
+    
+    const timestamp = new Date().getTime();
+    const content = template.innerHTML.replace(/NEW_RECORD/g, timestamp);
+    container.insertAdjacentHTML('beforeend', content);
+  };
+
+  window.kingMaker.removeFields = function(button) {
+    const container = button.closest('.nested-fields');
+    // Check if this is an existing record (has a hidden ID field)
+    const idInput = container.querySelector('input[name*="[id]"]');
+    
+    if (idInput) {
+      // Existing record: Mark for destruction and hide
+      const destroyInput = container.querySelector('input[name*="_destroy"]');
+      if (destroyInput) {
+        destroyInput.value = '1';
+        container.style.display = 'none';
+      } else {
+        console.error("Destroy input not found for existing record");
+      }
+    } else {
+      // New record: Remove from DOM entirely
+      container.remove();
+    }
+  };
+  // --- Nested SubTask Scripts (Generic) ---
+  window.kingMaker.toggleNestedDateSelection = function(value, uniqueId) {
+    const isEveryday = (value === "true");
+    const container = document.getElementById('container-' + uniqueId);
+    if (container) container.style.display = isEveryday ? 'none' : 'block';
+  };
+
+  window.kingMaker.addNestedDate = function(uniqueId) {
+    const picker = document.getElementById('picker-' + uniqueId);
+    if (!picker) return;
+    const dateValue = picker.value;
+    if (!dateValue) return;
+
+    // Check duplicates
+    if (document.getElementById(`input-${uniqueId}-${dateValue}`)) {
+      alert("Date already added!");
+      return;
+    }
+
+    // Determine correct input name by looking at a sibling checkbox
+    const container = document.getElementById('container-' + uniqueId);
+    // Try to find the specific_days checkbox to infer name
+    // name="task[sub_tasks_attributes][INDEX][specific_days][]"
+    const exampleCheckbox = container.querySelector('input[name*="[specific_days][]"]');
+    if (!exampleCheckbox) {
+      console.error("Could not find sibling input to infer name.");
+      return;
+    }
+    const nameAttr = exampleCheckbox.name.replace('[specific_days][]', '[specific_dates][]');
+
+    const list = document.getElementById('list-' + uniqueId);
+    const tag = document.createElement('div');
+    tag.className = 'badge';
+    tag.style.display = 'flex';
+    tag.style.alignItems = 'center';
+    tag.style.gap = '0.5rem';
+    tag.innerHTML = `<span>${dateValue}</span><span onclick="window.kingMaker.removeNestedDate(this, '${uniqueId}', '${dateValue}')" style="cursor: pointer; font-weight: bold;">&times;</span>`;
+    list.appendChild(tag);
+
+    const inputs = document.getElementById('hidden-' + uniqueId);
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = nameAttr;
+    input.value = dateValue;
+    input.id = `input-${uniqueId}-${dateValue}`;
+    inputs.appendChild(input);
+
+    picker.value = '';
+  };
+
+  window.kingMaker.removeNestedDate = function(element, uniqueId, dateValue) {
+    if (element.parentElement) element.parentElement.remove();
+    const input = document.getElementById(`input-${uniqueId}-${dateValue}`);
+    if (input) input.remove();
+  };
+</script>

@@ -1,6 +1,10 @@
 class NotesController < ApplicationController
   before_action :authenticate_user!
 
+  def index
+    @notes = current_user.notes.includes(:goal).order(date: :desc)
+  end
+
   def create
     @goal = current_user.goals.find(params[:note][:goal_id])
     @date = params[:note][:date] || Date.current
@@ -10,9 +14,15 @@ class NotesController < ApplicationController
     @note.content = params[:note][:content]
 
     if @note.save
-      redirect_back(fallback_location: authenticated_root_path, notice: "Note saved successfully.")
+      redirect_back(fallback_location: authenticated_root_path, notice: "Reflection saved.")
     else
-      redirect_back(fallback_location: authenticated_root_path, alert: "Could not save note.")
+      redirect_back(fallback_location: authenticated_root_path, alert: "Could not save.")
     end
+  end
+
+  def destroy
+    @note = current_user.notes.find(params[:id])
+    @note.destroy
+    redirect_to notes_path, notice: "Reflection deleted."
   end
 end

@@ -16,6 +16,6 @@ class User < ApplicationRecord
 
   # Helper method to get active goals
   def active_goals
-    goals.where(is_active: true)
+    goals.active
   end
 end

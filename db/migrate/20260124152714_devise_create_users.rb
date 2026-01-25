@@ -33,7 +33,9 @@ class DeviseCreateUsers < ActiveRecord::Migration[8.1]
       # t.datetime :locked_at
 
       t.string :name
-
+      t.string :custom_yellow
+      t.string :custom_white
+      t.string :custom_black
       t.timestamps null: false
     end
 

@@ -14,32 +14,20 @@
 
     <div class="form-group">
       <%= f.label :start_date, class: "form-label" %>
-      <%= f.date_field :start_date, class: "form-input", value: Date.current %>
+      <%= f.date_field :start_date, class: "form-input" %>
     </div>
 
     <div class="form-group">
       <%= f.label :end_date, class: "form-label" %>
-      <%= f.date_field :end_date, class: "form-input", value: Date.current + 30.days %>
+      <%= f.date_field :end_date, class: "form-input" %>
     </div>
 
     <div class="form-group">
-      <%= f.label :icon, "Icon (Emoji)", class: "form-label" %>
-      <p><em>Choose one: 🎯 💪 📚 🏃 ✨ 🚀 🎓 💼</em></p>
-      <%= f.text_field :icon, class: "form-input", placeholder: "🎯" %>
-    </div>
-
-    <div class="form-group">
-      <%= f.label :color, "Color", class: "form-label" %><br>
-      <%= f.radio_button :color, '#FFD700' %> Gold
-      <%= f.radio_button :color, '#10B981' %> Green
-      <%= f.radio_button :color, '#3B82F6' %> Blue
-      <%= f.radio_button :color, '#8B5CF6' %> Purple
-    </div>
-
-    <div class="form-group">
-      <%= f.check_box :is_active %>
-      <%= f.label :is_active, "Set as Active Goal" %>
-      <p><em>Only one goal can be active at a time</em></p>
+      <%= f.label :color, "Goal Color", class: "form-label" %>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <%= f.color_field :color, class: "form-input", style: "height: 40px; width: 60px; padding: 0; border: none; cursor: pointer;", value: @goal.color || '#FFD700' %>
+        <small class="text-muted">Pick a color to represent this goal</small>
+      </div>
     </div>
 
     <div class="form-group">

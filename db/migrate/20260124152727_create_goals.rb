@@ -8,7 +8,7 @@ class CreateGoals < ActiveRecord::Migration[8.1]
       t.date :end_date
       t.string :icon
       t.string :color
-      t.boolean :is_active
+      t.boolean :is_active, default: true
 
       t.timestamps
     end

@@ -5,12 +5,64 @@
 
 /* ===== CSS Variables ===== */
 :root {
-  --yellow: #FFD700;
-  --dark-yellow: #F9A825;
-  --light-yellow: #FFF9C4;
+  --yellow: #ffd700;
+  --dark-yellow: #f9a825;
+  --light-yellow: #fff9c4;
   --black: #000000;
-  --white: #FFFFFF;
+  --white: #ffffff;
   --gray: #808080;
+  --bg-color: #ffffff;
+  --text-color: #000000;
+  --card-bg: #ffffff;
+  --input-bg: #ffffff;
+}
+
+[data-theme="light"] {
+  --yellow: #ffd700;
+  --dark-yellow: #f9a825;
+  --black: #333333;
+  --white: #ffffff;
+  --light-yellow: #fff9c4;
+  --bg-color: #f8f9fa;
+  --text-color: #333333;
+  --card-bg: #ffffff;
+  --input-bg: #ffffff;
+}
+
+[data-theme="dark"] {
+  --yellow: #ffd700;
+  --dark-yellow: #f9a825;
+  --black: #ffffff;
+  --white: #121212;
+  --light-yellow: #332b00;
+  --bg-color: #121212;
+  --text-color: #e0e0e0;
+  --card-bg: #1e1e1e;
+  --input-bg: #2d2d2d;
+}
+
+[data-theme="midnight"] {
+  --yellow: #00bfff;
+  --dark-yellow: #009acd;
+  --black: #e0f7fa;
+  --white: #0f172a;
+  --light-yellow: #1e293b;
+  --bg-color: #0f172a;
+  --text-color: #cbd5e1;
+  --card-bg: #1e293b;
+  --input-bg: #334155;
+}
+
+[data-theme="forest"] {
+  --yellow: #4ade80;
+  --dark-yellow: #22c55e;
+  --black: #f0fdf4;
+  --white: #14532d;
+  --light-yellow: #052e16;
+  --bg-color: #052e16;
+  --text-color: #dcfce7;
+  --card-bg: #14532d;
+  --input-bg: #166534;
 }
 
 /* ===== Base Styles ===== */
@@ -21,15 +73,16 @@
 }
 
 body {
-  background-color: var(--white);
-  color: var(--black);
+  background-color: var(--bg-color);
+  color: var(--text-color);
   font-family: "Inter", "Helvetica", sans-serif;
   line-height: 1.6;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* ===== Typography ===== */
 h1 {
-  color: var(--black);
+  color: var(--black); /* Intentional: Contrast on Yellow Header */
   background: var(--yellow);
   padding: 1rem;
   text-align: center;
@@ -38,7 +91,7 @@ h1 {
 }
 
 h2 {
-  color: var(--black);
+  color: var(--text-color);
   border-bottom: 3px solid var(--yellow);
   padding-bottom: 0.5rem;
   margin-bottom: 1rem;
@@ -46,7 +99,7 @@ h2 {
 }
 
 h3 {
-  color: var(--black);
+  color: var(--text-color);
   border-left: 4px solid var(--yellow);
   padding-left: 1rem;
   margin-bottom: 0.75rem;
@@ -58,13 +111,13 @@ p {
 }
 
 a {
-  color: var(--black);
+  color: var(--text-color);
   text-decoration: underline;
   transition: color 0.3s;
 }
 
 a:hover {
-  color: var(--dark-yellow);
+  color: var(--yellow);
 }
 
 /* ===== Layout ===== */
@@ -88,9 +141,10 @@ a:hover {
 
 /* ===== Header/Navigation ===== */
 .header {
-  background: var(--black);
-  color: var(--white);
+  background: var(--black); /* In dark mode, white var becomes dark bg */
+  color: var(--white);      /* In dark mode, black var becomes light text */
   padding: 1rem 2rem;
+  border-bottom: 1px solid var(--yellow);
 }
 
 .nav-link {
@@ -107,7 +161,7 @@ a:hover {
 /* ===== Buttons ===== */
 .btn-primary {
   background: var(--yellow);
-  color: var(--black);
+  color: #000000; /* Always black text on primary button for contrast */
   border: none;
   padding: 0.75rem 1.5rem;
   font-weight: bold;
@@ -123,8 +177,8 @@ a:hover {
 }
 
 .btn-secondary {
-  background: var(--black);
-  color: var(--white);
+  background: transparent;
+  color: var(--text-color);
   border: 2px solid var(--yellow);
   padding: 0.75rem 1.5rem;
   cursor: pointer;
@@ -135,12 +189,12 @@ a:hover {
 
 .btn-secondary:hover {
   background: var(--yellow);
-  color: var(--black);
+  color: #000000;
 }
 
 .btn-danger {
   background: #dc2626;
-  color: var(--white);
+  color: #ffffff;
   border: none;
   padding: 0.75rem 1.5rem;
   font-weight: bold;
@@ -153,17 +207,18 @@ a:hover {
 
 /* ===== Cards ===== */
 .card {
-  background: var(--white);
+  background: var(--card-bg);
   border: 2px solid var(--yellow);
   border-radius: 8px;
   padding: 1.5rem;
   margin: 1rem 0;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  color: var(--text-color);
 }
 
 .card-header {
   background: var(--yellow);
-  color: var(--black);
+  color: #000000; /* Always black on yellow header */
   padding: 0.75rem 1.5rem;
   margin: -1.5rem -1.5rem 1rem -1.5rem;
   border-radius: 6px 6px 0 0;
@@ -176,7 +231,7 @@ a:hover {
 }
 
 .form-label {
-  color: var(--black);
+  color: var(--text-color);
   font-weight: bold;
   display: block;
   margin-bottom: 0.5rem;
@@ -185,8 +240,8 @@ a:hover {
 .form-input {
   border: 2px solid var(--yellow);
   padding: 0.75rem;
-  background: var(--white);
-  color: var(--black);
+  background: var(--input-bg);
+  color: var(--text-color);
   width: 100%;
   transition: border-color 0.3s;
 }
@@ -203,7 +258,8 @@ textarea.form-input {
 }
 
 /* ===== Lists ===== */
-ul, ol {
+ul,
+ol {
   margin-left: 1.5rem;
   margin-bottom: 1rem;
 }
@@ -296,14 +352,24 @@ footer a {
   color: var(--white);
 }
 
-.mt-1 { margin-top: 0.5rem; }
-.mt-2 { margin-top: 1rem; }
-.mb-1 { margin-bottom: 0.5rem; }
-.mb-2 { margin-bottom: 1rem; }
+.mt-1 {
+  margin-top: 0.5rem;
+}
+.mt-2 {
+  margin-top: 1rem;
+}
+.mb-1 {
+  margin-bottom: 0.5rem;
+}
+.mb-2 {
+  margin-bottom: 1rem;
+}
 
 /* ===== Animations ===== */
 .hover-lift {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .hover-lift:hover {

@@ -2,14 +2,32 @@
 
 one:
   goal: one
-  title: MyString
-  description: MyText
-  frequency: MyString
-  is_everyday: false
+  title: "Morning Jog"
+  description: "30 mins run"
+  is_everyday: true
+  specific_dates: []
+  specific_days: []
 
 two:
-  goal: two
-  title: MyString
-  description: MyText
-  frequency: MyString
+  goal: one
+  title: "Weekly Review"
+  description: "Check progress"
   is_everyday: false
+  specific_dates: []
+  specific_days: [0] # Sunday
+
+three:
+  goal: one
+  title: "Dentist Appointment"
+  description: "Checkup"
+  is_everyday: false
+  specific_dates: [<%= Date.current %>]
+  specific_days: []
+
+four:
+  goal: one
+  title: "Future Event"
+  description: "Not today"
+  is_everyday: false
+  specific_dates: [<%= Date.current + 5.days %>]
+  specific_days: []

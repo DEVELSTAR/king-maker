@@ -7,41 +7,50 @@
       streak = goal.streaks.find_or_create_by(user: current_user)
       
       # Filter tasks for today
-      todays_tasks = goal.tasks.select do |task|
-        task.is_everyday || (task.specific_days || []).include?(@today.wday)
+      if @today >= goal.start_date
+        todays_tasks = goal.tasks.select do |task|
+          task.is_everyday || 
+          (task.specific_days || []).include?(@today.wday) || 
+          (task.specific_dates || []).include?(@today)
+        end
+        
+        not_to_dos = goal.not_to_dos.select do |ntd|
+          ntd.is_everyday || 
+          (ntd.specific_days || []).include?(@today.wday) ||
+          (ntd.specific_dates || []).include?(@today)
+        end
+      else
+        todays_tasks = []
+        not_to_dos = []
       end
       
       # Other goal associations
       daily_statuses = goal.daily_statuses.select { |ds| ds.date == @today }
       todays_note = goal.notes.find { |n| n.date == @today }
-      not_to_dos = goal.not_to_dos # Assuming we want all or filter by everyday if needed
     %>
 
     <section class="goal-section mb-5">
       <!-- Goal Header Card -->
       <div class="card hover-lift mb-3" style="border-left: 5px solid <%= goal.color || '#FFD700' %>;">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-          <div>
-            <div class="card-header" style="margin-bottom: 0.5rem;">
-              <span style="font-size: 1.5rem; margin-right: 0.5rem;"><%= goal.icon || '🎯' %></span>
-              <%= goal.title %>
-            </div>
-            <p style="color: #666; font-style: italic; margin-bottom: 1rem;"><%= goal.motivation %></p>
-          </div>
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 1.1rem;"><%= goal.title %></span>
           
-          <div class="text-center">
-            <% if streak %>
-              <span class="badge" style="background: <%= goal.color || '#FFD700' %>; color: #000;">
-                🔥 <%= streak.current_streak %> Day Streak
-              </span>
-            <% end %>
-          </div>
+          <% if streak %>
+            <span class="badge" style="background: <%= goal.color || '#FFD700' %>; color: #000; font-size: 0.8rem;">
+              Streak: <%= streak.current_streak %> Days
+            </span>
+          <% end %>
+        </div>
+        
+        <div style="padding: 0;">
+             <p style="color: #666; font-style: italic; margin-bottom: 1rem;"><%= goal.motivation %></p>
         </div>
 
         <% 
           days_total = (goal.start_date..goal.end_date).count
-          days_passed = [(Date.current - goal.start_date).to_i + 1, days_total].min
+          days_passed = [0, [(Date.current - goal.start_date).to_i + 1, days_total].min].max
           progress = days_total > 0 ? (days_passed.to_f / days_total * 100).round : 0
+          progress = [0, [progress, 100].min].max # Clamp between 0 and 100
         %>
         
         <div style="margin-top: 1rem;">
@@ -73,14 +82,25 @@
             <div class="card mb-3 task-card" style="<%= is_completed ? 'opacity: 0.7;' : '' %>">
               <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div style="flex-grow: 1;">
-                  <strong><%= task.title %></strong>
+                  <strong><%= link_to task.title, goal_task_path(goal, task), style: "text-decoration: none; color: inherit;" %></strong>
                   
                   <!-- Sub-tasks -->
-                  <% if task.sub_tasks.any? %>
+                  <% 
+                    todays_sub_tasks = task.sub_tasks.select do |st|
+                      st.is_everyday || 
+                      (st.specific_days || []).include?(@today.wday) ||
+                      (st.specific_dates || []).include?(@today)
+                    end
+                  %>
+                  <% if todays_sub_tasks.any? %>
                     <div class="sub-tasks mt-2 pl-3" style="border-left: 2px solid #ddd; margin-left: 0.5rem;">
-                      <% task.sub_tasks.each do |sub_task| %>
-                        <div style="font-size: 0.9rem; margin-top: 0.25rem; color: #555;">
-                          • <%= sub_task.title %>
+                      <% todays_sub_tasks.each do |sub_task| %>
+                        <div style="font-size: 0.9rem; margin-top: 0.25rem; display: flex; align-items: center; justify-content: space-between;">
+                           <span style="<%= sub_task.is_completed ? 'text-decoration: line-through; color: #888;' : '' %>">• <%= sub_task.title %></span>
+                           
+                           <div style="display: flex; gap: 5px;">
+                             <%= button_to "✓", goal_task_sub_task_path(goal, task, sub_task, sub_task: { is_completed: !sub_task.is_completed }), method: :patch, class: "btn-sm", style: "background: none; border: 1px solid #ddd; cursor: pointer; padding: 0 5px;" %>
+                           </div>
                         </div>
                       <% end %>
                     </div>
@@ -89,7 +109,7 @@
                 
                 <div style="margin-left: 1rem;">
                   <% if is_completed %>
-                    <span class="badge">✓ Done</span>
+                    <span class="badge">Done</span>
                   <% else %>
                     <%= button_to "Mark Complete", daily_statuses_path(daily_status: { task_id: task.id, goal_id: goal.id, status: 'completed', date: Date.current }), method: :post, class: "btn-primary btn-sm" %>
                   <% end %>
@@ -107,7 +127,7 @@
         <!-- Not To Do -->
         <% if not_to_dos.any? %>
            <div class="mt-4">
-             <h4 class="h5">🚫 Avoid These</h4>
+             <h4 class="h5">Avoid These</h4>
              <ul class="simple-list ml-3">
                <% not_to_dos.each do |habit| %>
                  <li><%= habit.title %></li>
@@ -119,7 +139,7 @@
         <!-- Daily Reflection -->
         <div class="mt-4">
           <div class="card bg-light">
-            <h4 class="h6 mb-2">📝 Daily Reflection</h4>
+            <h4 class="h6 mb-2">Daily Reflection</h4>
             <%= form_with(model: Note.new, url: notes_path, local: true) do |f| %>
               <%= f.hidden_field :goal_id, value: goal.id %>
               <%= f.hidden_field :date, value: Date.current %>
@@ -139,7 +159,7 @@
   <!-- No Active Goal -->
   <section class="text-center">
     <div class="card">
-      <h2>👑 Welcome, Champion</h2>
+      <h2>Welcome, Champion</h2>
       <p>You don't have an active goal selected. Start your journey by creating or selecting a goal.</p>
       
       <div class="mt-2">

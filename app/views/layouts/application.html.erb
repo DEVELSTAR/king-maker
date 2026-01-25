@@ -37,7 +37,7 @@
       .hamburger span {
         width: 20px;
         height: 2px;
-        background: #FFD700;
+        background: var(--white); /* Fix: Ensure visibility on black header */
         margin: 2px 0;
         transition: 0.3s;
       }
@@ -64,10 +64,11 @@
           top: 100%;
           right: 0;
           width: 200px; /* Limit width */
-          background: #000;
+          background: var(--card-bg); /* Use card background (white/theme dependent) */
+          box-shadow: 0 4px 6px rgba(0,0,0,0.1); /* Add shadow for better visibility */
           flex-direction: column;
           padding: 0.5rem;
-          border: 2px solid #FFD700;
+          border: 1px solid var(--text-color); /* Subtle border */
           border-top: none;
           z-index: 1000;
           border-radius: 0 0 8px 8px;
@@ -83,6 +84,7 @@
           width: 100%;
           text-align: right; /* text-right looks cleaner for dropdown */
           font-size: 0.9rem;
+          color: var(--text-color); /* Fix: Ensure text is visible on card background */
         }
         
         .nav-menu .nav-link:last-child {
@@ -113,9 +115,9 @@
       <nav style="display: flex; justify-content: space-between; align-items: center;">
         <!-- Brand - redirects to dashboard for logged in users -->
         <% if user_signed_in? %>
-          <%= link_to "👑 KING MAKER", authenticated_root_path, class: "nav-link", style: "font-weight: bold; font-size: 1.25rem; margin-right: auto;" %>
+          <%= link_to "KING MAKER", authenticated_root_path, class: "nav-link", style: "font-weight: bold; font-size: 1.25rem; margin-right: auto;" %>
         <% else %>
-          <%= link_to "👑 KING MAKER", root_path, class: "nav-link", style: "font-weight: bold; font-size: 1.25rem; margin-right: auto;" %>
+          <%= link_to "KING MAKER", root_path, class: "nav-link", style: "font-weight: bold; font-size: 1.25rem; margin-right: auto;" %>
         <% end %>
         
         <% if user_signed_in? %>
@@ -129,6 +131,7 @@
           <!-- Navigation Menu -->
           <div class="nav-menu" id="navMenu">
             <%= link_to "Goals", goals_path, class: "nav-link" %>
+            <%= link_to "Reflections", notes_path, class: "nav-link" %>
             <%= link_to "Profile", edit_user_registration_path, class: "nav-link" %>
             <%= link_to "Sign Out", destroy_user_session_path, data: { turbo_method: :delete }, class: "nav-link" %>
           </div>

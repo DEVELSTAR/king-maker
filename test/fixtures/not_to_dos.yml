@@ -2,12 +2,21 @@
 
 one:
   goal: one
-  title: MyString
-  description: MyText
-  is_everyday: false
+  title: "No Sugar"
+  description: "Avoid sweets"
+  is_everyday: true
+  specific_dates: []
 
 two:
-  goal: two
-  title: MyString
-  description: MyText
+  goal: one
+  title: "No Soda"
+  description: "Only water"
   is_everyday: false
+  specific_dates: [<%= Date.current %>]
+
+three:
+  goal: one
+  title: "Future Abstinence"
+  description: "Next week"
+  is_everyday: false
+  specific_dates: [<%= Date.current + 7.days %>]

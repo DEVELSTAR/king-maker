@@ -2,20 +2,20 @@
 
 one:
   user: one
-  title: MyString
-  motivation: MyText
-  start_date: 2026-01-24
-  end_date: 2026-01-24
-  icon: MyString
-  color: MyString
-  is_active: false
+  title: "Get Fit"
+  motivation: "Health is wealth"
+  start_date: <%= Date.current %>
+  end_date: <%= Date.current + 30.days %>
+  icon: "dumbbell"
+  color: "#FF0000"
+  is_active: true
 
 two:
   user: two
-  title: MyString
-  motivation: MyText
-  start_date: 2026-01-24
-  end_date: 2026-01-24
-  icon: MyString
-  color: MyString
+  title: "Learn Ruby"
+  motivation: "Career growth"
+  start_date: <%= Date.current %>
+  end_date: <%= Date.current + 30.days %>
+  icon: "book"
+  color: "#0000FF"
   is_active: false
