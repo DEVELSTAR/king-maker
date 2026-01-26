@@ -107,6 +107,44 @@
         }
       }
     </style>
+
+    <% if user_signed_in? && current_user.theme == 'custom' && current_user.custom_yellow.present? %>
+      <style>
+        :root {
+          /* User Custom Colors */
+          --yellow: <%= current_user.custom_yellow %>;
+          --white: <%= current_user.custom_white %>;
+          --black: <%= current_user.custom_black %>;
+
+          /* Derived Colors */
+          --bg-color: var(--white);
+          --card-bg: var(--white);
+          --input-bg: var(--white);
+          --text-color: var(--black);
+          
+          /* Smart Variations using color-mix */
+          --dark-yellow: color-mix(in srgb, var(--yellow), black 20%);
+          --light-yellow: color-mix(in srgb, var(--yellow), white 80%);
+        }
+        
+        /* Ensure specific overrides for high specificity */
+        body {
+          background-color: var(--bg-color);
+          color: var(--text-color);
+        }
+        
+        .header {
+          background: var(--black);
+          color: var(--white);
+          border-bottom: 1px solid var(--yellow);
+        }
+        
+        /* Update hamburger menu contrast */
+        .hamburger span {
+           background: var(--white);
+        }
+      </style>
+    <% end %>
   </head>
 
   <body>
