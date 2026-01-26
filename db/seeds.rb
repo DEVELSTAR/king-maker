@@ -6,13 +6,17 @@ puts "Seeding data..."
 # ---------------------------------------------------------
 # 1. Create ADMIN User
 # ---------------------------------------------------------
-admin = User.find_or_create_by!(email: "${ADMIN_EMAIL}") do |u|
-  u.name = "${ADMIN_NAME}"
-  u.password = "${ADMIN_PASSWORD}"
-  u.password_confirmation = "${ADMIN_PASSWORD}"
+admin_email = ENV.fetch("ADMIN_EMAIL", "admin@example.com")
+admin_password = ENV.fetch("ADMIN_PASSWORD", "password")
+admin_name = ENV.fetch("ADMIN_NAME", "Champion Admin")
+
+admin = User.find_or_create_by!(email: admin_email) do |u|
+  u.name = admin_name
+  u.password = admin_password
+  u.password_confirmation = admin_password
   u.admin = true
 end
-puts "Admin User created: ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}"
+puts "Admin User created: #{admin_email} / [HIDDEN]"
 
 
 # ---------------------------------------------------------
@@ -210,4 +214,4 @@ syllabus = {
   end
 end
 
-puts "Seeding complete! Login with: admin@example.com (Admin) or user@example.com (Standard)"
+puts "Seeding complete! Login with: #{admin_email} (Admin) or user@example.com (Standard)"
