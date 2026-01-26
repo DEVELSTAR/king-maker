@@ -1,18 +1,18 @@
 # Clear data safely (Uncomment if needed)
 # [User, Goal, Task, DailyStatus, Note, Badge, Streak].each(&:destroy_all)
 
-puts "🌱 Seeding data..."
+puts "Seeding data..."
 
 # ---------------------------------------------------------
 # 1. Create ADMIN User
 # ---------------------------------------------------------
-admin = User.find_or_create_by!(email: "admin@example.com") do |u|
-  u.name = "Champion Admin"
-  u.password = "password"
-  u.password_confirmation = "password"
+admin = User.find_or_create_by!(email: "${ADMIN_EMAIL}") do |u|
+  u.name = "${ADMIN_NAME}"
+  u.password = "${ADMIN_PASSWORD}"
+  u.password_confirmation = "${ADMIN_PASSWORD}"
   u.admin = true
 end
-puts "✅ Admin User created: admin@example.com / password"
+puts "Admin User created: ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}"
 
 
 # ---------------------------------------------------------
@@ -24,7 +24,7 @@ user = User.find_or_create_by!(email: "user@example.com") do |u|
   u.password_confirmation = "password"
   u.admin = false
 end
-puts "✅ Standard User created: user@example.com / password"
+puts "Standard User created: user@example.com / password"
 
 # Goal 1: Skill Acquisition (Coding) - Active
 python_goal = Goal.find_or_create_by!(title: "Master Python", user: user) do |g|
@@ -32,7 +32,6 @@ python_goal = Goal.find_or_create_by!(title: "Master Python", user: user) do |g|
   g.start_date = 14.days.ago.to_date
   g.end_date = 45.days.from_now.to_date
   g.color = "#3776AB" # Python Blue
-  g.icon = "🐍"
   g.is_active = true
 end
 
@@ -90,7 +89,6 @@ water_goal = Goal.find_or_create_by!(title: "Hydration", user: user) do |g|
   g.start_date = 5.days.ago.to_date
   g.end_date = 30.days.from_now.to_date
   g.color = "#00BFFF"
-  g.icon = "💧"
   g.is_active = true
 end
 
@@ -109,7 +107,6 @@ Goal.find_or_create_by!(title: "Read 10 Books", user: user) do |g|
   g.start_date = 1.month.from_now.to_date
   g.end_date = 6.months.from_now.to_date
   g.color = "#8A2BE2"
-  g.icon = "📚"
   g.is_active = false
 end
 
@@ -123,7 +120,6 @@ exam_goal = Goal.find_or_create_by!(title: "Ace 8th Grade Finals", user: user) d
   g.start_date = Date.current
   g.end_date = Date.current + 45.days # Extend buffer
   g.color = "#FF4500" # Intense Orange
-  g.icon = "📝"
   g.is_active = true
 end
 # Ensure timeline accommodates the 30-day plan if goal already existed
@@ -214,4 +210,4 @@ syllabus = {
   end
 end
 
-puts "✅ Seeding complete! Login with: admin@example.com (Admin) or user@example.com (Standard)"
+puts "Seeding complete! Login with: admin@example.com (Admin) or user@example.com (Standard)"
